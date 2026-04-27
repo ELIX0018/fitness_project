@@ -15,6 +15,7 @@ class User(db.Model):
     coach_profile = db.relationship('CoachProfile', backref='user', uselist=False, lazy=True)
     workout_plans = db.relationship('WorkoutPlan', backref='user', lazy=True)
     ratings_given = db.relationship('Rating', backref='rater', lazy=True)
+    bookings = db.relationship('Booking', backref='user', lazy=True)
     
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -42,6 +43,8 @@ class CoachProfile(db.Model):
     
     ratings = db.relationship('Rating', backref='coach', lazy=True)
     applications = db.relationship('CoachApplication', backref='coach', lazy=True)
+    slots = db.relationship('PlanSlot', backref='coach', lazy=True)
+    bookings = db.relationship('Booking', backref='coach', lazy=True)
     
     def average_rating(self):
         if not self.ratings:
@@ -159,7 +162,7 @@ class Booking(db.Model):
             'coach_id': self.coach_id,
             'coach_name': self.coach.user.name if self.coach else None,
             'user_id': self.user_id,
-            'user_name': db.session.query(User).get(self.user_id).name if self.user_id else None,
+            'user_name': self.user.name if self.user else None,
             'status': self.status,
             'booked_at': self.booked_at.isoformat(),
             'completed_at': self.completed_at.isoformat() if self.completed_at else None,
