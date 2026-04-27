@@ -3,10 +3,6 @@ import { useUserStore } from '@/stores/user'
 
 const routes = [
   {
-    path: '/',
-    redirect: '/login'
-  },
-  {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
@@ -19,12 +15,13 @@ const routes = [
     meta: { title: '注册', requiresAuth: false }
   },
   {
-    path: '/dashboard',
+    path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     meta: { requiresAuth: true },
+    redirect: '/dashboard',
     children: [
       {
-        path: '',
+        path: 'dashboard',
         name: 'Dashboard',
         component: () => import('@/views/Dashboard.vue'),
         meta: { title: '首页' }
@@ -87,7 +84,7 @@ router.beforeEach((to, _from, next) => {
 
   document.title = to.meta.title ? `${to.meta.title} - 健身选课系统` : '健身选课系统'
 
-  if (to.meta.requiresAuth && !isAuthenticated) {
+  if (to.meta.requiresAuth !== false && !isAuthenticated) {
     next('/login')
   } else if (to.meta.coachOnly && !isCoach) {
     next('/dashboard')
